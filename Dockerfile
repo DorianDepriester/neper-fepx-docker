@@ -29,7 +29,7 @@ RUN rm -f /etc/apt/apt.conf.d/docker-clean && \
 
 WORKDIR /opt
 
-# Neper 7.0.1 (se lie à la bibliothèque Gmsh système)
+# Neper 7.0.1 with Python API
 RUN wget -q https://github.com/neperfepx/neper/archive/refs/tags/v7.0.1.tar.gz && \
     tar -xzf v7.0.1.tar.gz && \
     cd neper-7.0.1/src/ && mkdir build && cd build && \
