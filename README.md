@@ -1,2 +1,26 @@
 # neper-fepx-docker
 Recipe for building a Docker image for Neper and FEPX
+
+## Run the existing image interactively
+The following command automatically downloads the image from [docker-hub](https://hub.docker.com/repository/docker/depriester/neper-fepx/general), then run it interactively:
+```bash
+docker run --rm -it -v "$PWD:/workspace" -w /workspace --user $(id -u):$(id -g) depriester/neper-fepx
+```
+
+If you want to execute a shell script within the Docker image, just run:
+```bash
+docker run --rm -v "$PWD:/workspace" -w /workspace --user $(id -u):$(id -g) depriester/neper-fepx bash my_script.sh
+```
+
+## Build the image
+If you want to build your own image (for instance to include new commands), edit the file named `Dockerfile`, and:
+```bash
+cd <parent-directory of Dockerfile>
+build -t my-neper-fepx .
+```
+then, you'll be able to run
+```bash
+docker run my-neper-fepx
+```
+or so.
+
