@@ -1,6 +1,11 @@
 #!/bin/bash
 # Démo minimale Neper + FEPX : tessellation -> maillage -> calcul EF -> visualisation
 set -e
+
+# Ensure that neper_commands.py can be reached
+SRC=$(dirname "$(readlink -f "$0")")
+cp "$SRC/neper_commands.py" .
+
 NP=${NP:-4}          # nombre de grains
 NPROC=${NPROC:-4}    # nombre de processus MPI
 
