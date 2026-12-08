@@ -20,6 +20,7 @@ jobs:
     outputs:
       neper_version: ${{ steps.getver.outputs.neper }}
       fepx_version: ${{ steps.getver.outputs.fepx }}
+      tag: ${{ steps.getver.outputs.tag }}
       changed: ${{ steps.getver.outputs.changed }}
     steps:
       - id: getver
@@ -28,9 +29,11 @@ jobs:
           FEPX=$(curl -s https://api.github.com/repos/neperfepx/FEPX/releases/latest | jq -r .tag_name)
           echo "neper=$NEPER" >> $GITHUB_OUTPUT
           echo "fepx=$FEPX" >> $GITHUB_OUTPUT
-          TAG="${NEPER}-${FEPX#v}"
+          # Docker Hub tag: versions without the leading 'v', e.g. 7.0.1-3.0.0
+          TAG="${NEPER#v}-${FEPX#v}"
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
           LAST=$(curl -s "https://hub.docker.com/v2/repositories/depriester/neper-fepx/tags?page_size=100" \
-                 | jq -r ".results[].name" | grep -F "$TAG" | head -1 || true)
+                 | jq -r ".results[].name" | grep -Fx "$TAG" | head -1 || true)
           if [ -z "$LAST" ]; then echo "changed=true" >> $GITHUB_OUTPUT; else echo "changed=false" >> $GITHUB_OUTPUT; fi
 
   test:
@@ -50,6 +53,13 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Compute tag from inputs or upstream releases
+        id: tag
+        run: |
+          NEPER="${{ github.event.inputs.neper_version || needs.check.outputs.neper_version }}"
+          FEPX="${{ github.event.inputs.fepx_version || needs.check.outputs.fepx_version }}"
+          echo "tag=${NEPER#v}-${FEPX#v}" >> $GITHUB_OUTPUT
+
       - uses: docker/build-push-action@v6
         with:
           context: .
@@ -59,4 +69,4 @@ jobs:
             FEPX_VERSION=${{ github.event.inputs.fepx_version || needs.check.outputs.fepx_version }}
           tags: |
             depriester/neper-fepx:latest
-            depriester/neper-fepx:${{ github.event.inputs.neper_version || needs.check.outputs.neper_version }}-${{ github.event.inputs.fepx_version || needs.check.outputs.fepx_version }}
+            depriester/neper-fepx:${{ steps.tag.outputs.tag }}
