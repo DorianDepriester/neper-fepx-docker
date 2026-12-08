@@ -16,7 +16,7 @@ docker run --rm -v "$PWD:/workspace" -w /workspace --user $(id -u):$(id -g) depr
 If you want to build your own image (for instance to include new commands), edit the file named `Dockerfile`, and:
 ```bash
 cd <parent-directory of Dockerfile>
-build -t my-neper-fepx .
+docker build -t my-neper-fepx .
 ```
 then, you'll be able to run
 ```bash
