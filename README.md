@@ -18,9 +18,15 @@ If you want to build your own image (for instance to include new commands), edit
 cd <parent-directory of Dockerfile>
 docker build -t my-neper-fepx .
 ```
-then, you'll be able to run
+then, you'd be able to run
 ```bash
 docker run my-neper-fepx
 ```
 or so.
+
+You can check that everything goes well by running the ``test.sh`` script in test folder:
+```bash
+cd test
+docker run --rm -v "$PWD:/workspace" -w /workspace --user $(id -u):$(id -g) neper-fepx:check bash test.sh
+```
 
