@@ -27,6 +27,6 @@ or so.
 You can check that everything goes well by running the ``test.sh`` script in test folder:
 ```bash
 cd test
-docker run --rm -v "$PWD:/workspace" -w /workspace --user $(id -u):$(id -g) neper-fepx:check bash test.sh
+docker run --rm -v "$PWD:/workspace" -w /workspace --user $(id -u):$(id -g) my-neper-fepx bash test.sh
 ```
 
