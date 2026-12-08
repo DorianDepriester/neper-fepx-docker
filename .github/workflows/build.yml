@@ -1,0 +1,62 @@
+name: Build and push image
+
+on:
+  workflow_dispatch:
+    inputs:
+      neper_version:
+        description: 'Neper version (e.g. v7.0.1)'
+        required: true
+        default: 'v7.0.1'
+      fepx_version:
+        description: 'FEPX version (e.g. v3.0.0)'
+        required: true
+        default: 'v3.0.0'
+  schedule:
+    - cron: '0 6 * * *'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      neper_version: ${{ steps.getver.outputs.neper }}
+      fepx_version: ${{ steps.getver.outputs.fepx }}
+      changed: ${{ steps.getver.outputs.changed }}
+    steps:
+      - id: getver
+        run: |
+          NEPER=$(curl -s https://api.github.com/repos/neperfepx/neper/releases/latest | jq -r .tag_name)
+          FEPX=$(curl -s https://api.github.com/repos/neperfepx/FEPX/releases/latest | jq -r .tag_name)
+          echo "neper=$NEPER" >> $GITHUB_OUTPUT
+          echo "fepx=$FEPX" >> $GITHUB_OUTPUT
+          TAG="${NEPER}-${FEPX#v}"
+          LAST=$(curl -s "https://hub.docker.com/v2/repositories/depriester/neper-fepx/tags?page_size=100" \
+                 | jq -r ".results[].name" | grep -F "$TAG" | head -1 || true)
+          if [ -z "$LAST" ]; then echo "changed=true" >> $GITHUB_OUTPUT; else echo "changed=false" >> $GITHUB_OUTPUT; fi
+
+  test:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' || needs.check.outputs.changed == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: test
+    if: needs.test.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: |
+            NEPER_VERSION=${{ github.event.inputs.neper_version || needs.check.outputs.neper_version }}
+            FEPX_VERSION=${{ github.event.inputs.fepx_version || needs.check.outputs.fepx_version }}
+          tags: |
+            depriester/neper-fepx:latest
+            depriester/neper-fepx:${{ github.event.inputs.neper_version || needs.check.outputs.neper_version }}-${{ github.event.inputs.fepx_version || needs.check.outputs.fepx_version }}
