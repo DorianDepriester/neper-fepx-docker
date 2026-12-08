@@ -12,23 +12,22 @@ RUN rm -f /etc/apt/apt.conf.d/docker-clean && \
     apt-get install -y --no-install-recommends \
         g++ \
         pkg-config \
-        libgsl-dev \
-        libgmsh-dev \
-        cmake \
-        make \
-        wget \
-        gfortran \
-        libopenmpi-dev \
-        povray \
-        ca-certificates \
-	python3 \
-	python3-numpy \
-	python3-pip \
-	python3-scipy \
-	povray \
-	povray-includes \
-    && apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+    	libgsl-dev \
+	    libgmsh-dev \
+	    cmake \
+	    make \
+	    wget \
+	    gfortran \
+	    libopenmpi-dev \
+		ca-certificates \
+		python3 \
+		python3-numpy \
+		python3-pip \
+		python3-scipy \
+		povray \
+		povray-includes \
+	    && apt-get clean && \
+	    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt
 
