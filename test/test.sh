@@ -7,7 +7,8 @@ NPROC=${NPROC:-4}    # nombre de processus MPI
 # Check that Neper works properly through Python
 python3 neper_commands.py # Check T, M and V modules
 
-# Check that FEPX runs with MPI
+# Download simple example from FEPX and run it with MPI
+wget https://fepx.info/_downloads/6b2258b84d6ad032dc075e901ef8ba51/simulation.cfg
 mpirun -np $NPROC fepx
 
 # Generate image of results
