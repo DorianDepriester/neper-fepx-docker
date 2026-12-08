@@ -7,7 +7,7 @@ SRC=$(dirname "$(readlink -f "$0")")
 cp "$SRC/neper_commands.py" .
 
 NP=${NP:-4}          # nombre de grains
-NPROC=${NPROC:-4}    # nombre de processus MPI
+NPROC=${NPROC:-2}    # nombre de processus MPI
 
 # Check that Neper works properly through Python
 python3 neper_commands.py # Check T, M and V modules
