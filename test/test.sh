@@ -4,7 +4,9 @@ set -e
 
 # Ensure that neper_commands.py can be reached
 SRC=$(dirname "$(readlink -f "$0")")
-cp "$SRC/neper_commands.py" .
+if [ "$(readlink -f "$SRC")" != "$(pwd)" ]; then
+    cp "$SRC/neper_commands.py" .
+fi
 
 NP=${NP:-4}          # nombre de grains
 NPROC=${NPROC:-2}    # nombre de processus MPI
