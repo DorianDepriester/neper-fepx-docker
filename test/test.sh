@@ -15,7 +15,7 @@ NPROC=${NPROC:-2}    # nombre de processus MPI
 python3 neper_commands.py # Check T, M and V modules
 
 # Download simple example from FEPX and run it with MPI
-wget https://github.com/neperfepx/FEPX/blob/main/tutorials/simple_simulation/simulation.cfg
+wget https://raw.githubusercontent.com/neperfepx/FEPX/refs/heads/main/tutorials/simple_simulation/simulation.cfg
 grep -q "crystal_type" simulation.cfg || { echo "Downloaded config looks wrong"; exit 1; } # Check that the file has been downloaded
 mpirun -np $NPROC fepx
 
