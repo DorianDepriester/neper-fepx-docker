@@ -1,5 +1,5 @@
 # neper-fepx-docker
-Recipe for building a Docker image for Neper and FEPX
+Recipe for building a Docker image for [Neper](https://neper.info/) and [FEPX](https://fepx.info/)
 
 ## Run the existing image interactively
 The following command automatically downloads the image from [docker-hub](https://hub.docker.com/repository/docker/depriester/neper-fepx/general), then run it interactively:
